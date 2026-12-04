@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -169,7 +169,7 @@ function CountdownCard({ content, now }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
   const start = getScheduleTimestamp(content.eventDate, content.schedule[0].start);
-  const end = getScheduleTimestamp(content.eventDate, content.schedule[content.schedule.length - 1].end);
+  const end = getScheduleTimestamp(content.eventDate, (content.schedule.at(-1).end || content.schedule.at(-1).start));
   const difference = Math.max(0, start - now);
   const total = Math.floor(difference / 1000);
   const heading = now < start ? 'Event starts in' : now < end ? 'Happening now' : 'Event concluded';
@@ -255,74 +255,6 @@ function CountdownCard({ content, now }) {
           {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
         </button>
       </div>
-    </div>
-  );
-}
-
-function VehicleIntro({ onFinish }) {
-  const introRef = useRef(null);
-  const carRef = useRef(null);
-  const smokeRef = useRef([]);
-  const gearRef = useRef(null);
-  const timelineRef = useRef(null);
-
-  useEffect(() => {
-    const timeline = gsap.timeline({
-      onComplete: onFinish
-    });
-    timelineRef.current = timeline;
-    timeline
-      .fromTo(introRef.current, { autoAlpha: 1 }, { autoAlpha: 1, duration: 0.1 })
-      .fromTo(smokeRef.current, { scale: 0.2, autoAlpha: 0, x: 0, y: 0 }, {
-        scale: 1.15,
-        autoAlpha: 0.65,
-        x: -40,
-        y: -24,
-        duration: 0.7,
-        stagger: 0.12,
-        ease: 'power2.out'
-      }, 0.35)
-      .to(carRef.current, { y: -3, duration: 0.08, repeat: 7, yoyo: true, ease: 'power1.inOut' }, 0.85)
-      .to(gearRef.current.children[2], { scale: 0.8, opacity: 0.4, duration: 0.12 }, 1.45)
-      .to(gearRef.current.children[3], { scale: 1.2, color: '#FFCF70', duration: 0.16, ease: 'power2.out' }, 1.56)
-      .to(carRef.current, {
-        x: () => window.innerWidth + 420,
-        duration: 0.85,
-        ease: 'power3.in',
-        onStart: () => gsap.to(carRef.current, { scale: 0.92, duration: 0.8, ease: 'power2.in' })
-      }, 1.8)
-      .to(introRef.current, { autoAlpha: 0, duration: 0.45, ease: 'power1.out' }, 2.45);
-
-    return () => timeline.kill();
-  }, [onFinish]);
-
-  function skipIntro() {
-    timelineRef.current?.kill();
-    onFinish();
-  }
-
-  return (
-    <div className="vehicle-intro" ref={introRef}>
-      <p className="intro-status">IGNITION SEQUENCE <b>READY</b></p>
-      <div className="intro-road"><span /></div>
-      <div className="intro-scene">
-        <div className="intro-smoke" ref={(element) => { smokeRef.current[0] = element; }} />
-        <div className="intro-smoke intro-smoke-mid" ref={(element) => { smokeRef.current[1] = element; }} />
-        <div className="intro-smoke intro-smoke-small" ref={(element) => { smokeRef.current[2] = element; }} />
-        <svg ref={carRef} className="intro-car" viewBox="0 0 280 120" aria-hidden="true">
-          <path d="M37 69h19l19-30q5-8 16-8h88q13 0 22 11l22 27h19q13 0 17 12l5 19H22l2-18q2-13 13-13z" fill="#2878A5" stroke="#EAF4FB" strokeWidth="4" />
-          <path d="M86 39h40v29H67l19-29zm51 0h39q9 0 15 8l17 21h-71z" fill="#D4E8F5" />
-          <path d="M27 81h236" stroke="#0A2235" strokeWidth="5" />
-          <circle cx="76" cy="98" r="18" fill="#0A2235" stroke="#EAF4FB" strokeWidth="5" />
-          <circle cx="76" cy="98" r="6" fill="#94A3B8" />
-          <circle cx="218" cy="98" r="18" fill="#0A2235" stroke="#EAF4FB" strokeWidth="5" />
-          <circle cx="218" cy="98" r="6" fill="#94A3B8" />
-          <path d="M23 77h-11" stroke="#94A3B8" strokeWidth="7" strokeLinecap="round" />
-          <path d="M256 71h8" stroke="#FDE68A" strokeWidth="7" strokeLinecap="round" />
-        </svg>
-      </div>
-      <div className="intro-gear" ref={gearRef} aria-hidden="true"><span>P</span><span>R</span><b>N</b><span>D</span><span>S</span></div>
-      <button className="intro-skip" type="button" onClick={skipIntro} aria-label="Skip vehicle intro">Skip intro <span>↗</span></button>
     </div>
   );
 }
@@ -472,16 +404,62 @@ function ScheduleTrack({ items, pathRef, trainRef, activeIndex, isMobile }) {
   );
 }
 
+// Replace these four entries with confirmed speaker details and optional local photo URLs.
+const speakers = [
+  { name: 'Speaker 01', designation: 'To be announced', topic: 'IoT & Robotics', photo: '' },
+  { name: 'Speaker 02', designation: 'To be announced', topic: 'Edge AI', photo: '' },
+  { name: 'Speaker 03', designation: 'To be announced', topic: 'Aerospace & Wireless Communication', photo: '' },
+  { name: 'Speaker 04', designation: 'To be announced', topic: 'Computer Vision', photo: '' }
+];
+
+function SpeakersSection() {
+  return (
+    <section className="section speakers-section" id="speakers" aria-labelledby="speakers-title">
+      <div className="container stack-lg">
+        <div className="stack-sm">
+          <p className="eyebrow">Speakers & experts</p>
+          <h2 className="section-title" id="speakers-title">Meet the experts</h2>
+          <p className="lead">Speaker names and affiliations will be announced here. The topics below are indicative.</p>
+        </div>
+        <div className="speakers-grid">
+          {speakers.map((speaker) => (
+            <article className="speaker-card" key={speaker.name}>
+              <div className="speaker-photo">
+                {speaker.photo ? <img src={speaker.photo} alt={speaker.name} loading="lazy" width="112" height="112" /> :
+                  <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="24" cy="17" r="7"/><path d="M10 39v-4c0-7 6-11 14-11s14 4 14 11v4"/></svg>}
+              </div>
+              <h3>{speaker.name}</h3>
+              <p className="speaker-designation">{speaker.designation}</p>
+              <p className="speaker-topic">{speaker.topic}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EventInformation({ content }) {
+  return (
+    <section className="event-information" aria-label="Attendance and registration information">
+      <div className="container event-information-grid">
+        <div><p className="eyebrow">Who can attend</p><strong>Students & technology enthusiasts</strong><p>Check the registration form for eligibility.</p></div>
+        <div><p className="eyebrow">Registration fee</p><strong>{content.entry}</strong><p>Register using the official event form.</p></div>
+        <div><p className="eyebrow">Certificates</p><strong>Certificate distribution</strong><p>{content.ctaDescription}</p></div>
+      </div>
+    </section>
+  );
+}
+
 function PublicSite({ content }) {
   const [now, setNow] = useState(Date.now());
-  const [showIntro, setShowIntro] = useState(false);
   const [isMobileSchedule, setIsMobileSchedule] = useState(() => window.matchMedia?.('(max-width: 760px)').matches ?? false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const routePathRef = useRef(null);
   const trainRef = useRef(null);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const startTime = content.schedule[0].start;
-  const endTime = content.schedule[content.schedule.length - 1].end;
+  const endTime = (content.schedule.at(-1).end || content.schedule.at(-1).start);
   const activeIndex = content.schedule.findIndex((item) => item.end && now >= getScheduleTimestamp(content.eventDate, item.start) && now < getScheduleTimestamp(content.eventDate, item.end));
   const timeRange = `${formatClock(startTime)} to ${formatClock(endTime)}`;
   const locationLine = `${content.venue}, ${content.university}`;
@@ -490,7 +468,6 @@ function PublicSite({ content }) {
   const footerContactDetails = content.contactDetails.includes('[ADD')
     ? 'Event contact details will be announced soon.'
     : content.contactDetails;
-  const finishIntro = useCallback(() => setShowIntro(false), []);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -506,18 +483,8 @@ function PublicSite({ content }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (showIntro || reducedMotion) return undefined;
+    if (reducedMotion) return undefined;
     const context = gsap.context(() => {
-      gsap.timeline({
-        scrollTrigger: { trigger: '.hero', start: 'top 80%', once: true }
-      })
-        .fromTo('[data-motion="glitch"]',
-          { opacity: 0, x: -12, skewX: 10, filter: 'blur(5px)' },
-          { opacity: 1, x: 7, skewX: -7, filter: 'blur(1px)', duration: 0.12, ease: 'steps(2)' })
-        .to('[data-motion="glitch"]', { x: -4, skewX: 4, filter: 'blur(2px)', duration: 0.08, ease: 'steps(2)' })
-        .to('[data-motion="glitch"]', { x: 2, skewX: -2, duration: 0.06, ease: 'steps(2)' })
-        .to('[data-motion="glitch"]', { x: 0, skewX: 0, filter: 'blur(0px)', duration: 0.45, ease: 'power3.out' });
-
       gsap.utils.toArray('[data-motion="fade"]').forEach((element) => {
         gsap.from(element, {
           y: 34,
@@ -579,7 +546,7 @@ function PublicSite({ content }) {
     });
     ScrollTrigger.refresh();
     return () => context.revert();
-  }, [isMobileSchedule, reducedMotion, showIntro]);
+  }, [isMobileSchedule, reducedMotion]);
 
   useEffect(() => {
     document.title = `${content.siteName} – ${content.tagline}`;
@@ -606,7 +573,6 @@ function PublicSite({ content }) {
 
   return (
     <div className="public-site" style={{ '--amber': content.accentColor }}>
-      {showIntro && <VehicleIntro onFinish={finishIntro} />}
       <a className="skip-link" href="#about">Skip to content</a>
       <header className="site-header">
         <div className="container">
@@ -618,6 +584,7 @@ function PublicSite({ content }) {
               <ul className={`nav-links${isMobileMenuOpen ? ' is-open' : ''}`} id="primary-navigation">
                 <li><a href="#about" onClick={() => setIsMobileMenuOpen(false)}>About</a></li>
                 <li><a href="#topics" onClick={() => setIsMobileMenuOpen(false)}>Sessions</a></li>
+                <li><a href="#speakers" onClick={() => setIsMobileMenuOpen(false)}>Speakers</a></li>
                 <li><a href="#schedule" onClick={() => setIsMobileMenuOpen(false)}>Schedule</a></li>
                 <li><a href="#venue" onClick={() => setIsMobileMenuOpen(false)}>Venue</a></li>
                 <li><a href="#badges" onClick={() => setIsMobileMenuOpen(false)}>Badges</a></li>
@@ -658,11 +625,13 @@ function PublicSite({ content }) {
                 <p className="hero-tagline">{content.tagline}</p>
                 <p className="hero-text">{content.heroDescription}</p>
                 <ul className="chips"><li>{dateShort}</li><li>{content.venue}</li><li>{content.university}</li></ul>
-                <div className="button-row"><a className="btn btn-primary" href={safeRegistrationUrl || "#venue"} target={safeRegistrationUrl ? "_blank" : undefined} rel={safeRegistrationUrl ? "noopener noreferrer" : undefined}>{safeRegistrationUrl ? "Register now" : "Event details"} <span aria-hidden="true">↗</span></a><a className="btn btn-outline" href="#topics">Explore sessions</a><a className="hero-schedule-link" href="#schedule">View schedule ↓</a></div>
+                <div className="button-row"><a className="btn btn-primary" href={safeRegistrationUrl || "#venue"} target={safeRegistrationUrl ? "_blank" : undefined} rel={safeRegistrationUrl ? "noopener noreferrer" : undefined}>{safeRegistrationUrl ? "Register Now" : "Event details"} <span aria-hidden="true">↗</span></a><a className="btn btn-outline" href="#topics">Explore Sessions</a><a className="btn hero-schedule-link" href="#schedule">View Schedule ↓</a></div>
               </div>
             </div>
           </div>
         </section>
+
+        <EventInformation content={content} />
 
         <section className="countdown-section" aria-label="Countdown to the event">
           <div className="container">
@@ -692,6 +661,8 @@ function PublicSite({ content }) {
             </div>
           </div>
         </section>
+
+        <SpeakersSection />
 
         <section className="section schedule-section" id="schedule">
           <div className="container stack-lg">
@@ -847,6 +818,7 @@ function PublicSite({ content }) {
               <ul className="footer-links">
                 <li><a href="#about">About</a></li>
                 <li><a href="#topics">Sessions</a></li>
+                <li><a href="#speakers">Speakers</a></li>
                 <li><a href="#schedule">Schedule</a></li>
                 <li><a href="#venue">Venue</a></li>
                 <li><a href="#badges">Badges</a></li>
