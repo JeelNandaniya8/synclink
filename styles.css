@@ -1971,3 +1971,45 @@ body {
 }
 @media (max-width: 390px) { .public-site .speakers-grid { grid-template-columns: minmax(0,1fr); } .public-site .speaker-details { padding: 18px; } }
 @media (prefers-reduced-motion: reduce) { .public-site .topic,.public-site .speaker-card,.public-site .takeaway-card { transition: none; transform: none; } }
+
+/* First-visit welcome: self-contained, no external assets or animation library. */
+.welcome-splash {
+  position: fixed; inset: 0; z-index: 1000; isolation: isolate;
+  display: grid; place-items: center; overflow: hidden;
+  padding: 24px; color: #eaf4fb; background: #0a2235;
+  background: radial-gradient(ellipse at 50% 42%, #183e57 0%, #0a2235 65%);
+  font-family: var(--font-body);
+  transition: opacity 280ms ease;
+}
+.welcome-splash.is-leaving { opacity: 0; pointer-events: none; }
+.welcome-content { width: min(100%, 580px); text-align: center; display: grid; justify-items: center; gap: 14px; }
+.welcome-kicker { color: #c4dbe6; font: 600 11px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
+.welcome-vehicle { width: min(100%, 340px); height: auto; margin-block: 10px; }
+.welcome-car { animation: welcome-car-in 650ms cubic-bezier(.2,.7,.3,1) both; }
+.welcome-network { animation: welcome-network-in 700ms 150ms ease both; }
+.welcome-signal { stroke-dasharray: 1; stroke-dashoffset: 1; animation: welcome-signal-in 1000ms 300ms ease forwards; }
+.welcome-content h2 { color: #fff; font: 800 clamp(42px, 10vw, 94px)/.95 var(--font-body); letter-spacing: -.065em; margin: 0; animation: welcome-car-in 650ms 120ms ease both; }
+.welcome-content h2 span { color: #f39a1e; }
+.welcome-tagline { color: #c4dbe6; font-size: clamp(13px, 2.5vw, 18px); line-height: 1.5; }
+.welcome-progress { width: 96px; height: 2px; overflow: hidden; margin-top: 18px; background: #345364; }
+.welcome-progress span { display: block; width: 100%; height: 100%; transform-origin: left; background: #f39a1e; animation: welcome-progress 1850ms linear both; }
+.welcome-enter { position: absolute; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); min-height: 48px; display: inline-flex; align-items: center; gap: 20px; padding: 10px 18px; background: #12334b; color: #fff; border: 1px solid #7893a4; border-radius: 8px; font: 600 14px/1.4 var(--font-body); cursor: pointer; }
+.welcome-enter span { color: #f39a1e; }
+.welcome-enter:hover { background: #1b4b6b; border-color: #f39a1e; }
+.welcome-enter:focus-visible { outline: 2px solid #f39a1e; outline-offset: 4px; }
+@keyframes welcome-car-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes welcome-network-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes welcome-signal-in { to { stroke-dashoffset: 0; } }
+@keyframes welcome-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 600px) {
+  .welcome-content { gap: 10px; }
+  .welcome-vehicle { width: min(100%, 280px); margin-block: 4px; }
+  .welcome-enter { right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 420px) {
+  .welcome-content { gap: 4px; }
+  .welcome-vehicle { width: 190px; margin: 0; }
+  .welcome-content h2 { font-size: 42px; }
+  .welcome-progress { margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .welcome-splash { transition: none; } .welcome-splash * { animation: none !important; } }
