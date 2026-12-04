@@ -169,7 +169,7 @@ function CountdownCard({ content, now }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
   const start = getScheduleTimestamp(content.eventDate, content.schedule[0].start);
-  const end = getScheduleTimestamp(content.eventDate, content.schedule[7].end);
+  const end = getScheduleTimestamp(content.eventDate, content.schedule[content.schedule.length - 1].end);
   const difference = Math.max(0, start - now);
   const total = Math.floor(difference / 1000);
   const heading = now < start ? 'Event starts in' : now < end ? 'Happening now' : 'Event concluded';
@@ -248,7 +248,7 @@ function CountdownCard({ content, now }) {
         >
           Meet us at Silver Oak <span aria-hidden="true">↗</span>
         </a>
-        <button className="countdown-fullscreen" type="button" onClick={toggleFullscreen} aria-pressed={isFullscreen}>
+        <button hidden={!document.fullscreenEnabled} className="countdown-fullscreen" type="button" onClick={toggleFullscreen} aria-pressed={isFullscreen}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8 3H3v5h2V5h3V3Zm8 0v2h3v3h2V3h-5ZM5 16H3v5h5v-2H5v-3Zm14 0v3h-3v2h5v-5h-2Z" />
           </svg>
@@ -395,9 +395,9 @@ function RailTrack({ pathRef, isMobile }) {
 
 function ScheduleTrack({ items, pathRef, trainRef, activeIndex, isMobile }) {
   return (
-    <div className="timeline-viewport" tabIndex="0" aria-label="Event schedule. Scroll along the train route to explore each stop.">
+    <div className="timeline-viewport" tabIndex="0" aria-label="Event schedule. All stops in chronological order.">
       <div className="timeline-track">
-        <svg className="rail-route" viewBox={isMobile ? '0 0 400 1498' : '0 0 1000 660'} preserveAspectRatio="none" aria-hidden="true">
+        {!isMobile && <svg className="rail-route" viewBox={isMobile ? '0 0 400 1498' : '0 0 1000 660'} preserveAspectRatio="none" aria-hidden="true">
           <path
             ref={pathRef}
             className="rail-route-guide"
@@ -436,7 +436,7 @@ function ScheduleTrack({ items, pathRef, trainRef, activeIndex, isMobile }) {
               </linearGradient>
             </defs>
           </g>
-        </svg>
+        </svg>}
         <ol className="schedule-track">
           {items.map((item, index) => {
             const row = Math.floor(index / 3) + 1;
@@ -474,18 +474,14 @@ function ScheduleTrack({ items, pathRef, trainRef, activeIndex, isMobile }) {
 
 function PublicSite({ content }) {
   const [now, setNow] = useState(Date.now());
-  const [showIntro, setShowIntro] = useState(() => {
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const isSmallScreen = window.matchMedia?.('(max-width: 640px)').matches ?? false;
-    return !prefersReducedMotion && !isSmallScreen;
-  });
-  const [isMobileSchedule, setIsMobileSchedule] = useState(() => window.matchMedia?.('(max-width: 640px)').matches ?? false);
+  const [showIntro, setShowIntro] = useState(false);
+  const [isMobileSchedule, setIsMobileSchedule] = useState(() => window.matchMedia?.('(max-width: 760px)').matches ?? false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const routePathRef = useRef(null);
   const trainRef = useRef(null);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const startTime = content.schedule[0].start;
-  const endTime = content.schedule[7].end;
+  const endTime = content.schedule[content.schedule.length - 1].end;
   const activeIndex = content.schedule.findIndex((item) => item.end && now >= getScheduleTimestamp(content.eventDate, item.start) && now < getScheduleTimestamp(content.eventDate, item.end));
   const timeRange = `${formatClock(startTime)} to ${formatClock(endTime)}`;
   const locationLine = `${content.venue}, ${content.university}`;
@@ -502,7 +498,7 @@ function PublicSite({ content }) {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 640px)');
+    const media = window.matchMedia('(max-width: 760px)');
     const updateLayout = () => setIsMobileSchedule(media.matches);
     updateLayout();
     media.addEventListener('change', updateLayout);
@@ -553,7 +549,7 @@ function PublicSite({ content }) {
         });
       });
 
-      if (trainRef.current && routePathRef.current) {
+      if (!isMobileSchedule && trainRef.current && routePathRef.current) {
         const path = routePathRef.current;
         const pathLength = path.getTotalLength();
         const progress = { value: 0 };
@@ -655,13 +651,14 @@ function PublicSite({ content }) {
       <main id="top">
         <section className="hero">
           <div className="container hero-inner">
-            <h1 className="hero-title" data-motion="glitch">{content.siteName}</h1>
+            <p className="hero-kicker">IEEE VTS · Silver Oak University</p>
+            <h1 className="hero-title">{content.siteName}</h1>
             <div className="hero-grid">
-              <div className="hero-copy" data-motion="fade">
+              <div className="hero-copy">
                 <p className="hero-tagline">{content.tagline}</p>
                 <p className="hero-text">{content.heroDescription}</p>
                 <ul className="chips"><li>{dateShort}</li><li>{content.venue}</li><li>{content.university}</li></ul>
-                <div className="button-row"><a className="btn btn-primary" href="#topics">Explore the sessions</a><a className="btn btn-outline" href="#schedule">View schedule</a></div>
+                <div className="button-row"><a className="btn btn-primary" href={safeRegistrationUrl || "#venue"} target={safeRegistrationUrl ? "_blank" : undefined} rel={safeRegistrationUrl ? "noopener noreferrer" : undefined}>{safeRegistrationUrl ? "Register now" : "Event details"} <span aria-hidden="true">↗</span></a><a className="btn btn-outline" href="#topics">Explore sessions</a><a className="hero-schedule-link" href="#schedule">View schedule ↓</a></div>
               </div>
             </div>
           </div>
@@ -723,7 +720,7 @@ function PublicSite({ content }) {
                   ? safeBadgeUrl
                     ? 'Badge access is now open. Follow the link to view your event badge.'
                     : 'Badge access is being prepared. Please check back soon.'
-                  : 'Badge access is currently closed. Check back when SYNCLINK goes live for updates.'}
+                  : 'Digital badge access will be announced during SYNCLINK. Check this page for updates.'}
               </p>
               {content.badgeAccess === 'open' && safeBadgeUrl ? (
                 <a className="badge-action" href={safeBadgeUrl} target="_blank" rel="noopener noreferrer">
@@ -732,7 +729,7 @@ function PublicSite({ content }) {
               ) : (
                 <span className="badge-status" role="status">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2ZM10 7a2 2 0 1 1 4 0v2h-4V7Zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" /></svg>
-                  {content.badgeAccess === 'open' ? 'Coming soon' : 'Closed for now'}
+                  {content.badgeAccess === 'open' ? 'Coming soon' : 'Available during the event'}
                 </span>
               )}
             </div>
@@ -741,7 +738,7 @@ function PublicSite({ content }) {
               <span className="badge-preview-label">SYNCLINK · 2026</span>
               <strong>Digital<br />event badge</strong>
               <span className="badge-preview-line" />
-              <span className="badge-preview-state">{content.badgeAccess === 'open' ? 'ACCESS OPEN' : 'ACCESS LOCKED'}</span>
+              <span className="badge-preview-state">{content.badgeAccess === 'open' && safeBadgeUrl ? 'ACCESS OPEN' : 'EVENT EDITION · 2026'}</span>
             </div>
           </div>
         </section>
