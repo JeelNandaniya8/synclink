@@ -486,9 +486,9 @@ function EventInformation({ content }) {
 }
 
 // Keep the splash independent of network requests and the event content editor.
-const INTRO_SESSION_KEY = 'synclink-welcome-v1';
-const INTRO_HOLD_MS = 1850;
-const INTRO_FADE_MS = 280;
+const INTRO_SESSION_KEY = 'synclink-ignition-v2';
+const INTRO_HOLD_MS = 2850;
+const INTRO_FADE_MS = 320;
 
 function shouldShowIntro() {
   if (window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -506,7 +506,10 @@ function WelcomeSplash({ onDismiss }) {
   dismissRef.current = onDismiss;
 
   function finish(immediate = false) {
-    if (closingRef.current) return;
+    if (closingRef.current) {
+      if (immediate) { window.clearTimeout(fadeRef.current); dismissRef.current(true); }
+      return;
+    }
     closingRef.current = true;
     window.clearTimeout(timerRef.current);
     try { sessionStorage.setItem(INTRO_SESSION_KEY, 'seen'); } catch { /* optional storage */ }
@@ -542,26 +545,32 @@ function WelcomeSplash({ onDismiss }) {
 
   return (
     <div className={`welcome-splash${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-      <div className="welcome-content">
-        <p className="welcome-kicker">IEEE VTS · Silver Oak University</p>
-        <svg className="welcome-vehicle" viewBox="0 0 360 110" fill="none" aria-hidden="true">
-          <g className="welcome-network" stroke="#54798e" strokeWidth="1">
-            <path d="M12 40h46l28-25h74M200 15h74l28 25h46M12 81h46l24 16h196l24-16h46"/>
-            <circle cx="12" cy="40" r="3"/><circle cx="348" cy="40" r="3"/><circle cx="12" cy="81" r="3"/><circle cx="348" cy="81" r="3"/>
+      <div className="ignition-brand">SYNCLINK<span>.</span><small>IEEE VTS / SILVER OAK UNIVERSITY</small></div>
+      <div className="ignition-status" id="welcome-title">IGNITION SEQUENCE <strong>READY</strong></div>
+      <div className="ignition-stage" aria-hidden="true">
+        <div className="ignition-road"><span /></div>
+        <svg className="ignition-car" viewBox="0 0 360 150" fill="none">
+          <defs>
+            <linearGradient id="ignition-body" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#315c76"/><stop offset="1" stopColor="#12334b"/></linearGradient>
+          </defs>
+          <g className="ignition-exhaust" stroke="#7893a4" strokeWidth="2" strokeLinecap="round"><path d="M26 92H3M23 101H12M18 110H1"/></g>
+          <g strokeLinejoin="round" strokeLinecap="round">
+            <path d="M35 109v-24q0-12 18-17l35-9 36-32h81q20 0 32 14l22 22 43 11q22 5 22 24v11h-36m-42 0H116m-42 0H35Z" fill="url(#ignition-body)" stroke="#eaf4fb" strokeWidth="2.5"/>
+            <path d="M100 59l31-25h43v25Zm83-25h22q13 0 23 11l13 14h-58Z" fill="#a9c9dc" stroke="#eaf4fb" strokeWidth="1.5"/>
+            <path d="M174 65v28m-50-23h14m61 0h14M44 95h26m50 0h124" stroke="#7893a4" strokeWidth="1.6"/>
+            <path d="M39 79h16" stroke="#f39a1e" strokeWidth="5"/>
+            <path d="M302 82h17" stroke="#ffcf70" strokeWidth="5"/>
+            <path className="ignition-headlight" d="M324 82l34-14v28Z" fill="#f39a1e" opacity=".35"/>
+            {[95,267].map((x) => <g className="ignition-wheel" key={x} style={{transformOrigin: x + 'px 109px'}}><circle cx={x} cy="109" r="23" fill="#0a2235" stroke="#eaf4fb" strokeWidth="3"/><circle cx={x} cy="109" r="13" stroke="#7893a4" strokeWidth="2"/><path d={`M${x-10} 109h20M${x} 99v20`} stroke="#7893a4" strokeWidth="2"/><circle cx={x} cy="109" r="4" fill="#f39a1e"/></g>)}
           </g>
-          <g className="welcome-car" stroke="#eaf4fb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M63 73v-9c0-9 7-15 18-18l21-5 29-23h80l35 23 31 7c12 3 20 10 20 20v5h-27m-35 0H125m-35 0H63"/>
-            <path d="M108 41h129M177 19v22M70 60h23m177 0h20"/>
-            <circle cx="108" cy="73" r="17"/><circle cx="252" cy="73" r="17"/>
-            <circle cx="108" cy="73" r="6" stroke="#f39a1e"/><circle cx="252" cy="73" r="6" stroke="#f39a1e"/>
-          </g>
-          <path className="welcome-signal" d="M12 81h46l24 16h196l24-16h46" stroke="#f39a1e" strokeWidth="2" pathLength="1"/>
         </svg>
-        <h2 id="welcome-title">SYNCLINK<span>.</span></h2>
-        <p className="welcome-tagline">Synchronizing the Connected Future</p>
+        <div className="ignition-network"><span/><span/><span/></div>
+      </div>
+      <div className="ignition-instruments">
+        <div className="ignition-gears" aria-label="Gear sequence: neutral to drive"><span>P</span><span>R</span><span className="gear-neutral">N</span><span className="gear-drive">D</span><span>S</span></div>
         <div className="welcome-progress" aria-hidden="true"><span /></div>
       </div>
-      <button ref={buttonRef} type="button" className="welcome-enter" onClick={() => finish(true)}>Enter Event <span aria-hidden="true">↗</span></button>
+      <button ref={buttonRef} type="button" className="welcome-enter" onClick={() => finish()}>Skip Intro <span aria-hidden="true">↗</span></button>
     </div>
   );
 }
