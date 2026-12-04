@@ -418,7 +418,7 @@ function SpeakersSection() {
       <div className="container stack-lg">
         <div className="stack-sm">
           <p className="eyebrow">Speakers & experts</p>
-          <h2 className="section-title" id="speakers-title">Meet the experts</h2>
+          <h2 className="section-title" id="speakers-title">Meet our speakers</h2>
           <p className="lead">Speaker names and affiliations will be announced here. The topics below are indicative.</p>
         </div>
         <div className="speakers-grid">
@@ -441,11 +441,14 @@ function SpeakersSection() {
 
 function EventInformation({ content }) {
   return (
-    <section className="event-information" aria-label="Attendance and registration information">
-      <div className="container event-information-grid">
+    <section className="event-information" id="event-information" aria-labelledby="event-information-title">
+      <div className="container event-information-inner">
+        <h2 id="event-information-title">Know before you go</h2>
+        <div className="event-information-grid">
         <div><p className="eyebrow">Who can attend</p><strong>Students & technology enthusiasts</strong><p>Check the registration form for eligibility.</p></div>
         <div><p className="eyebrow">Registration fee</p><strong>{content.entry}</strong><p>Register using the official event form.</p></div>
-        <div><p className="eyebrow">Certificates</p><strong>Certificate distribution</strong><p>{content.ctaDescription}</p></div>
+        <div><p className="eyebrow">Certificates</p><strong>Certificates will be provided</strong><p>{content.ctaDescription}</p></div>
+        </div>
       </div>
     </section>
   );
