@@ -1893,3 +1893,81 @@ body {
   .event-fact-icon { width: 42px; height: 42px; }
   .public-site .venue-actions a, .public-site .footer-directions, .public-site .footer-back-top { min-height: 44px; }
 }
+
+/* Final public-site refinement — shared surface and spacing tokens. */
+.public-site {
+  --event-radius: 12px;
+  --event-card-gap: clamp(14px, 2vw, 22px);
+  --event-card-padding: clamp(18px, 2.4vw, 28px);
+  --event-section-space: clamp(44px, 5.5vw, 76px);
+}
+.public-site .section { padding-block: var(--event-section-space); }
+.public-site .stack-lg { gap: clamp(24px, 3vw, 40px); }
+.public-site .section-head { gap: 12px; }
+.public-site .lead { line-height: 1.6; }
+.public-site .hero { padding-block: clamp(48px, 7vw, 100px); background-image: linear-gradient(90deg,#0a2235 0%,rgba(10,34,53,.97) 30%,rgba(10,34,53,.86) 55%,rgba(10,34,53,.22) 100%),url("/assets/images/hero-vehicular-tech.jpg"); }
+.public-site .hero-inner { gap: 20px; }
+.public-site .hero-copy { gap: 19px; }
+.public-site .hero-tagline { max-width: 28ch; text-wrap: balance; }
+.public-site .hero-text { max-width: 52ch; }
+.public-site .hero .button-row { margin-top: 8px; gap: 10px; }
+.public-site .hero .btn { min-height: 54px; padding-inline: 20px; }
+.public-site .hero .btn-primary { padding-inline: 27px; box-shadow: 0 4px 18px rgba(243,154,30,.2); border: 1px solid #f39a1e; }
+.public-site .hero .btn-outline, .public-site .hero .hero-schedule-link { background: #12334b; border-color: #7590a1; }
+.public-site .topic-grid, .public-site .speakers-grid, .public-site .takeaway-grid { gap: var(--event-card-gap); }
+.public-site .topic, .public-site .speaker-card, .public-site .takeaway-card, .public-site .badge-preview { border-radius: var(--event-radius); }
+.public-site .topic, .public-site .takeaway-card { padding: var(--event-card-padding); }
+.public-site .topic { gap: 14px; }
+.public-site .topic-text { font-size: 16px; line-height: 1.6; }
+.public-site .topic-title { font-size: clamp(24px, 2.7vw, 32px); }
+.public-site .takeaway-card { min-height: 0; box-shadow: none; }
+.public-site .takeaway-description { line-height: 1.6; }
+.public-site .speaker-portrait { min-height: 172px; background: radial-gradient(circle at 50% 55%,#254b62 0%,#12334b 47%,#0a2235 100%); border-bottom: 1px solid #345364; }
+.speaker-portrait::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(196,219,230,.14); border-radius: 7px; pointer-events: none; }
+.speaker-index { top: 23px; left: 24px; letter-spacing: .08em; font-size: 10px; }
+.public-site .speaker-photo { position: relative; width: 104px; height: 104px; border: 2px solid #7893a4; box-shadow: 0 0 0 7px rgba(196,219,230,.07); color: #eaf4fb; }
+.public-site .speaker-details { padding: var(--event-card-padding); }
+.public-site .speaker-designation.is-pending { display: flex; align-items: center; gap: 6px; }
+.speaker-designation.is-pending::before { content: ""; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #f39a1e; }
+.public-site .speaker-topic { padding-top: 14px; }
+.public-site .speaker-announcement { background: transparent; border: 0; padding: 0 0 4px; }
+.public-site .speakers-note { margin-top: 0; }
+.public-site .badge-section { padding-block: var(--event-section-space); background: #eaf4fb; }
+.public-site .badge-layout { gap: clamp(24px,5vw,60px); grid-template-columns: minmax(0,1fr) minmax(250px,.78fr); }
+.public-site .badge-preview { min-height: 220px; padding: 28px; gap: 12px; border: 1px solid #345364; background: linear-gradient(145deg,#12334b,#0a2235); box-shadow: none; }
+.public-site .badge-preview-mark { width: 52px; height: 52px; border: 0; border-radius: 0; }
+.badge-preview-mark svg { width: 100%; height: 100%; }
+.public-site .badge-preview-state { color: #eaf4fb; letter-spacing: .12em; }
+.public-site .badge-status { border-radius: 8px; color: #12334b; background: #fff; min-height: 44px; letter-spacing: 0; }
+.public-site .schedule-heading .lead { font-size: 15px; }
+.public-site a:focus-visible, .public-site button:focus-visible, .public-site [tabindex]:focus-visible { outline: 3px solid #f39a1e; outline-offset: 3px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .public-site .topic, .public-site .speaker-card, .public-site .takeaway-card { transition: transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+  .public-site .topic:hover, .public-site .speaker-card:hover, .public-site .takeaway-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(10,34,53,.1); }
+  .public-site .hero .btn-primary:hover { background: #ffb455; box-shadow: 0 6px 20px rgba(243,154,30,.28); }
+}
+@media (max-width: 760px) {
+  .public-site .hero { padding-block: 38px 116px; background-image: linear-gradient(180deg,#0a2235 0%,#0a2235 73%,rgba(10,34,53,.5) 100%),url("/assets/images/hero-vehicular-tech.jpg"); background-position: center,center bottom; background-size: auto,auto 27%; }
+  .public-site .hero-inner { gap: 15px; }
+  .public-site .hero-copy { gap: 15px; }
+  .public-site .hero-text { font-size: 16px; line-height: 1.6; }
+  .public-site .hero .button-row { gap: 10px; }
+  .public-site .hero .btn { min-height: 48px; }
+  .public-site .hero .btn-primary { min-height: 54px; }
+  .public-site .speaker-portrait { min-height: 136px; }
+  .speaker-portrait::before { inset: 9px; }
+  .speaker-index { top: 15px; left: 16px; font-size: 9px; }
+  .public-site .speaker-photo { width: 78px; height: 78px; }
+  .public-site .speaker-details { padding: 16px 12px; }
+  .public-site .speaker-designation { font-size: 12px; margin-bottom: 14px; }
+  .public-site .badge-layout { grid-template-columns: minmax(0,1fr); }
+  .public-site .badge-preview { min-height: 0; padding: 22px; }
+  .public-site .schedule-track { gap: 12px; }
+  .public-site .stop-card { padding: 16px; gap: 8px; }
+  .public-site .stop-time { font-size: 13px; }
+  .public-site .stop-description { font-size: 14px; line-height: 1.6; -webkit-line-clamp: unset; }
+  .public-site .stop-title { -webkit-line-clamp: unset; }
+  .public-site .nav-register,.public-site .badge-action,.public-site .countdown-fullscreen,.public-site .countdown-venue-link { min-height: 44px; }
+}
+@media (max-width: 390px) { .public-site .speakers-grid { grid-template-columns: minmax(0,1fr); } .public-site .speaker-details { padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .public-site .topic,.public-site .speaker-card,.public-site .takeaway-card { transition: none; transform: none; } }
