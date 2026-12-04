@@ -428,7 +428,7 @@ function SpeakersSection() {
           {speakers.map((speaker, index) => (
             <article className="speaker-card" key={index}>
               <div className="speaker-portrait">
-                <span className="speaker-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <span className="speaker-index">EXPERT / {String(index + 1).padStart(2, '0')}</span>
                 <div className="speaker-photo">
                   {speaker.photo ? <img src={speaker.photo} alt={speaker.name} loading="lazy" width="112" height="112" /> :
                     <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.35"><circle cx="24" cy="17" r="7"/><path d="M10 39v-4c0-7 6-11 14-11s14 4 14 11v4"/></svg>}
@@ -436,7 +436,7 @@ function SpeakersSection() {
               </div>
               <div className="speaker-details">
                 <h3>{speaker.name}</h3>
-                <p className="speaker-designation">{speaker.designation}</p>
+                <p className={`speaker-designation${speaker.designation === 'To be announced' ? ' is-pending' : ''}`}>{speaker.designation}</p>
                 <div className="speaker-topic"><span>Indicative topic</span><p>{speaker.topic}</p></div>
               </div>
             </article>
@@ -700,8 +700,8 @@ function PublicSite({ content }) {
 
         <section className="section schedule-section" id="schedule">
           <div className="container stack-lg">
-            <div className="schedule-heading" data-motion="fade">
-              <div className="stack"><p className="eyebrow">The itinerary</p><h2 className="section-title">{content.scheduleTitle}</h2></div>
+            <div className="schedule-heading">
+              <div className="stack"><p className="eyebrow">The itinerary</p><h2 className="section-title">{content.scheduleTitle}</h2><p className="lead">{content.scheduleDescription}</p></div>
             </div>
             <div className="schedule-board">
               <ScheduleTrack
@@ -717,7 +717,7 @@ function PublicSite({ content }) {
 
         <section className="section badge-section" id="badges" aria-labelledby="badges-title">
           <div className="container badge-layout">
-            <div className="badge-copy" data-motion="fade">
+            <div className="badge-copy">
               <p className="eyebrow eyebrow-light">Digital recognition</p>
               <h2 className="section-title section-title-light" id="badges-title">Event badges</h2>
               <p className="lead lead-light">
@@ -725,7 +725,7 @@ function PublicSite({ content }) {
                   ? safeBadgeUrl
                     ? 'Badge access is now open. Follow the link to view your event badge.'
                     : 'Badge access is being prepared. Please check back soon.'
-                  : 'Digital badge access will be announced during SYNCLINK. Check this page for updates.'}
+                  : 'Digital badges are part of the SYNCLINK event experience. Details on how to access them will be shared during the event.'}
               </p>
               {content.badgeAccess === 'open' && safeBadgeUrl ? (
                 <a className="badge-action" href={safeBadgeUrl} target="_blank" rel="noopener noreferrer">
@@ -734,16 +734,16 @@ function PublicSite({ content }) {
               ) : (
                 <span className="badge-status" role="status">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2ZM10 7a2 2 0 1 1 4 0v2h-4V7Zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" /></svg>
-                  {content.badgeAccess === 'open' ? 'Coming soon' : 'Available during the event'}
+                  {content.badgeAccess === 'open' ? 'Coming soon' : 'Access details coming soon'}
                 </span>
               )}
             </div>
-            <div className="badge-preview" aria-hidden="true" data-motion="morph">
-              <span className="badge-preview-mark">S</span>
-              <span className="badge-preview-label">SYNCLINK · 2026</span>
+            <div className="badge-preview" aria-label="Illustrative digital event badge">
+              <span className="badge-preview-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M24 3 42 13v21L24 45 6 34V13Z"/><path d="M32 15H21a5 5 0 0 0 0 10h6a5 5 0 0 1 0 10H16"/><circle cx="32" cy="15" r="2" fill="currentColor"/><circle cx="16" cy="35" r="2" fill="currentColor"/></svg></span>
+              <span className="badge-preview-label">SYNCLINK / {content.eventDate.slice(0, 4)}</span>
               <strong>Digital<br />event badge</strong>
               <span className="badge-preview-line" />
-              <span className="badge-preview-state">{content.badgeAccess === 'open' && safeBadgeUrl ? 'ACCESS OPEN' : 'EVENT EDITION · 2026'}</span>
+              <span className="badge-preview-state">{content.badgeAccess === 'open' && safeBadgeUrl ? 'ACCESS OPEN' : 'DESIGN PREVIEW'}</span>
             </div>
           </div>
         </section>
