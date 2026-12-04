@@ -416,38 +416,69 @@ function SpeakersSection() {
   return (
     <section className="section speakers-section" id="speakers" aria-labelledby="speakers-title">
       <div className="container stack-lg">
-        <div className="stack-sm">
-          <p className="eyebrow">Speakers & experts</p>
-          <h2 className="section-title" id="speakers-title">Meet our speakers</h2>
-          <p className="lead">Speaker names and affiliations will be announced here. The topics below are indicative.</p>
+        <div className="speakers-heading">
+          <div className="stack-sm">
+            <p className="eyebrow">Speakers & experts</p>
+            <h2 className="section-title" id="speakers-title">Meet our speakers</h2>
+            <p className="lead">Four technology domains. A day of fresh perspectives and practical insight.</p>
+          </div>
+          <p className="speaker-announcement"><span aria-hidden="true" />Lineup announcement coming soon</p>
         </div>
         <div className="speakers-grid">
-          {speakers.map((speaker) => (
-            <article className="speaker-card" key={speaker.name}>
-              <div className="speaker-photo">
-                {speaker.photo ? <img src={speaker.photo} alt={speaker.name} loading="lazy" width="112" height="112" /> :
-                  <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="24" cy="17" r="7"/><path d="M10 39v-4c0-7 6-11 14-11s14 4 14 11v4"/></svg>}
+          {speakers.map((speaker, index) => (
+            <article className="speaker-card" key={index}>
+              <div className="speaker-portrait">
+                <span className="speaker-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div className="speaker-photo">
+                  {speaker.photo ? <img src={speaker.photo} alt={speaker.name} loading="lazy" width="112" height="112" /> :
+                    <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.35"><circle cx="24" cy="17" r="7"/><path d="M10 39v-4c0-7 6-11 14-11s14 4 14 11v4"/></svg>}
+                </div>
               </div>
-              <h3>{speaker.name}</h3>
-              <p className="speaker-designation">{speaker.designation}</p>
-              <p className="speaker-topic">{speaker.topic}</p>
+              <div className="speaker-details">
+                <h3>{speaker.name}</h3>
+                <p className="speaker-designation">{speaker.designation}</p>
+                <div className="speaker-topic"><span>Indicative topic</span><p>{speaker.topic}</p></div>
+              </div>
             </article>
           ))}
         </div>
+        <p className="speakers-note">Speaker names, affiliations and final session topics will be announced here.</p>
       </div>
     </section>
   );
 }
 
+function EventInfoIcon({ kind }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      {kind === 'people' && <><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></>}
+      {kind === 'ticket' && <><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v2m0 3v2m0 3v2"/></>}
+      {kind === 'certificate' && <><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M7 7h10M7 10h6m1 7-1 5 3-2 3 2-1-5"/><circle cx="16" cy="15" r="3"/></>}
+    </svg>
+  );
+}
+
 function EventInformation({ content }) {
+  const facts = [
+    { icon: 'people', label: 'Who can attend', title: 'Students & technology enthusiasts', description: 'Check the registration form for eligibility.' },
+    { icon: 'ticket', label: 'Registration fee', title: content.entry, description: 'Register using the official event form.' },
+    { icon: 'certificate', label: 'Certificates', title: 'Certificates will be provided', description: content.ctaDescription }
+  ];
   return (
     <section className="event-information" id="event-information" aria-labelledby="event-information-title">
       <div className="container event-information-inner">
         <h2 id="event-information-title">Know before you go</h2>
         <div className="event-information-grid">
-        <div><p className="eyebrow">Who can attend</p><strong>Students & technology enthusiasts</strong><p>Check the registration form for eligibility.</p></div>
-        <div><p className="eyebrow">Registration fee</p><strong>{content.entry}</strong><p>Register using the official event form.</p></div>
-        <div><p className="eyebrow">Certificates</p><strong>Certificates will be provided</strong><p>{content.ctaDescription}</p></div>
+          {facts.map((fact) => (
+            <div className="event-fact" key={fact.icon}>
+              <span className="event-fact-icon"><EventInfoIcon kind={fact.icon} /></span>
+              <div className="event-fact-copy">
+                <p className="eyebrow">{fact.label}</p>
+                <strong>{fact.title}</strong>
+                <p className="event-fact-description">{fact.description}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
