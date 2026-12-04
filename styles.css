@@ -1837,3 +1837,63 @@ body {
   .synclink-footer .footer-bottom { flex-direction: row; align-items: center; margin-top: 26px; }
 }
 @media (max-width: 360px) { .synclink-footer .footer-grid { grid-template-columns: 1fr; } }
+
+/* Public event experience: readable first, decorative second. */
+.public-site .hero {
+  padding-block: clamp(56px, 8vw, 112px);
+  background: linear-gradient(90deg, #0a2235 0%, rgba(10,34,53,.96) 32%, rgba(10,34,53,.82) 55%, rgba(10,34,53,.22) 100%), url("/assets/images/hero-vehicular-tech.jpg") center right / cover no-repeat, #0a2235;
+}
+.public-site .hero-inner { gap: 18px; }
+.hero-kicker { color: #fbc776; font: 600 12px/1.5 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.public-site .hero-title { font-size: clamp(54px, 11vw, 152px); line-height: 1; letter-spacing: -.025em; color: white; }
+.public-site .hero-title::after { height: 4px; width: 64px; margin-top: 16px; }
+.public-site .hero-copy { max-width: 610px; flex: 0 1 610px; gap: 18px; }
+.public-site .hero-tagline { color: #fff; font-size: clamp(20px, 2.6vw, 32px); letter-spacing: -.025em; text-transform: none; line-height: 1.25; }
+.public-site .hero-text { color: #eaf4fb; font-size: 17px; line-height: 1.65; }
+.public-site .hero .chips li { background: #12334b; border-color: #547185; color: #fff; padding: 8px 12px; font-size: 13px; }
+.public-site .hero .button-row { align-items: center; gap: 12px; }
+.public-site .hero .btn { border-radius: 8px; justify-content: center; gap: 18px; min-height: 52px; font-weight: 700; letter-spacing: 0; }
+.public-site .hero .btn-primary { background: #f39a1e; color: #0a2235; }
+.public-site .hero .btn-outline { color: #fff; background: #12334b; border: 1px solid #7994a5; }
+.public-site .hero .btn-outline:hover { background: #1b4b6b; }
+.hero-schedule-link { color: #eaf4fb; font-size: 14px; font-weight: 600; padding: 12px 4px; text-underline-offset: 4px; }
+.public-site .section { padding-block: clamp(48px, 7vw, 92px); }
+.public-site .stack-lg { gap: clamp(28px, 4vw, 56px); }
+.public-site .topic { border-radius: 12px; padding: clamp(20px, 3vw, 32px); }
+.public-site .badge-section { padding-block: clamp(36px, 5vw, 64px); }
+.public-site .badge-layout { gap: 28px; }
+.public-site .badge-preview { min-height: 210px; padding: 24px; gap: 10px; border-radius: 12px; box-shadow: none; }
+.public-site .badge-preview strong { font-size: clamp(28px, 4vw, 40px); }
+.public-site .badge-status { color: #12334b; }
+.public-site .countdown-fullscreen[hidden] { display: none; }
+.synclink-footer .footer-brand-lockup { width: 100%; max-width: 260px; height: auto; padding: 8px; background: #fff; overflow: visible; }
+.synclink-footer .footer-brand-lockup img { width: 100%; max-width: 100%; height: auto; }
+.synclink-footer .footer-register { background: #f39a1e; min-height: 48px; }
+.synclink-footer .footer-links a, .synclink-footer .footer-contact-person a { min-height: 36px; overflow-wrap: anywhere; }
+.synclink-footer .footer-social-links a { color: #f3f7fa; }
+@media (max-width: 760px) {
+  .public-site .hero { padding-block: 48px 160px; background: linear-gradient(180deg, #0a2235 0%, #0a2235 47%, rgba(10,34,53,.95) 70%, rgba(10,34,53,.35) 100%), url("/assets/images/hero-vehicular-tech.jpg") center bottom / auto 100% no-repeat, #0a2235; background-size: auto, auto 48%, auto; }
+  .public-site .hero-title { font-size: clamp(50px, 13vw, 100px); }
+  .public-site .hero-copy { gap: 16px; }
+  .public-site .hero .button-row { display: grid; grid-template-columns: 1fr; }
+  .hero-schedule-link { text-align: center; }
+  .public-site .timeline-viewport { overflow: visible; padding: 0; }
+  .public-site .timeline-track { width: 100%; min-width: 0; height: auto; }
+  .public-site .schedule-track { position: relative; inset: auto; display: flex; flex-direction: column; gap: 14px; padding: 0 0 0 25px; }
+  .public-site .schedule-track::before { content: ""; position: absolute; left: 7px; top: 24px; bottom: 24px; width: 2px; background: #a9c0d1; }
+  .public-site .schedule-track .slot { display: block; height: auto; padding: 0; cursor: default; }
+  .public-site .stop-card { position: relative; top: auto; width: 100%; max-width: none; height: auto; min-height: 0; padding: 16px; gap: 9px; border-radius: 10px; border-top-width: 1px; box-shadow: none; }
+  .public-site .stop-card::after { display: none; }
+  .public-site .stop-card-meta { flex-wrap: wrap; }
+  .public-site .stop-time { font-size: 12px; white-space: normal; }
+  .public-site .checkpoint-label { font-size: 11px; }
+  .public-site .stop-title { display: block; font-size: 17px; overflow: visible; }
+  .public-site .stop-description { display: block; font-size: 14px; line-height: 1.55; overflow: visible; }
+  .public-site .stop-card .badge { font-size: 10px; }
+  .public-site .stop-dot { top: 24px; left: -17px; width: 13px; height: 13px; border-width: 2px; box-shadow: 0 0 0 2px #a9c0d1; }
+  .public-site .schedule-track .slot:hover .stop-card, .public-site .schedule-track .slot:focus-within .stop-card, .public-site .schedule-track .slot.is-now .stop-card { transform: none; animation: none; box-shadow: none; }
+  .public-site .badge-layout { grid-template-columns: 1fr; }
+  .synclink-footer .footer-register { width: 100%; }
+  .synclink-footer .footer-links a, .synclink-footer .footer-contact-person a { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .public-site .btn, .public-site .stop-card { transition: none; } }
