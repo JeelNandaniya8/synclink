@@ -485,7 +485,97 @@ function EventInformation({ content }) {
   );
 }
 
+// Keep the splash independent of network requests and the event content editor.
+const INTRO_SESSION_KEY = 'synclink-welcome-v1';
+const INTRO_HOLD_MS = 1850;
+const INTRO_FADE_MS = 280;
+
+function shouldShowIntro() {
+  if (window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try { return sessionStorage.getItem(INTRO_SESSION_KEY) !== 'seen'; }
+  catch { return true; }
+}
+
+function WelcomeSplash({ onDismiss }) {
+  const [leaving, setLeaving] = useState(false);
+  const buttonRef = useRef(null);
+  const closingRef = useRef(false);
+  const timerRef = useRef(null);
+  const fadeRef = useRef(null);
+  const dismissRef = useRef(onDismiss);
+  dismissRef.current = onDismiss;
+
+  function finish(immediate = false) {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    window.clearTimeout(timerRef.current);
+    try { sessionStorage.setItem(INTRO_SESSION_KEY, 'seen'); } catch { /* optional storage */ }
+    if (immediate) {
+      dismissRef.current(true);
+      return;
+    }
+    setLeaving(true);
+    fadeRef.current = window.setTimeout(() => dismissRef.current(false), INTRO_FADE_MS);
+  }
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    buttonRef.current?.focus({ preventScroll: true });
+    timerRef.current = window.setTimeout(() => finish(), INTRO_HOLD_MS);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onMotion = (event) => { if (event.matches) finish(true); };
+    const onKey = (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); finish(true); }
+      if (event.key === 'Tab') { event.preventDefault(); buttonRef.current?.focus(); }
+    };
+    motion.addEventListener('change', onMotion);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(timerRef.current);
+      window.clearTimeout(fadeRef.current);
+      document.body.style.overflow = previousOverflow;
+      motion.removeEventListener('change', onMotion);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  return (
+    <div className={`welcome-splash${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div className="welcome-content">
+        <p className="welcome-kicker">IEEE VTS · Silver Oak University</p>
+        <svg className="welcome-vehicle" viewBox="0 0 360 110" fill="none" aria-hidden="true">
+          <g className="welcome-network" stroke="#54798e" strokeWidth="1">
+            <path d="M12 40h46l28-25h74M200 15h74l28 25h46M12 81h46l24 16h196l24-16h46"/>
+            <circle cx="12" cy="40" r="3"/><circle cx="348" cy="40" r="3"/><circle cx="12" cy="81" r="3"/><circle cx="348" cy="81" r="3"/>
+          </g>
+          <g className="welcome-car" stroke="#eaf4fb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M63 73v-9c0-9 7-15 18-18l21-5 29-23h80l35 23 31 7c12 3 20 10 20 20v5h-27m-35 0H125m-35 0H63"/>
+            <path d="M108 41h129M177 19v22M70 60h23m177 0h20"/>
+            <circle cx="108" cy="73" r="17"/><circle cx="252" cy="73" r="17"/>
+            <circle cx="108" cy="73" r="6" stroke="#f39a1e"/><circle cx="252" cy="73" r="6" stroke="#f39a1e"/>
+          </g>
+          <path className="welcome-signal" d="M12 81h46l24 16h196l24-16h46" stroke="#f39a1e" strokeWidth="2" pathLength="1"/>
+        </svg>
+        <h2 id="welcome-title">SYNCLINK<span>.</span></h2>
+        <p className="welcome-tagline">Synchronizing the Connected Future</p>
+        <div className="welcome-progress" aria-hidden="true"><span /></div>
+      </div>
+      <button ref={buttonRef} type="button" className="welcome-enter" onClick={() => finish(true)}>Enter Event <span aria-hidden="true">↗</span></button>
+    </div>
+  );
+}
+
 function PublicSite({ content }) {
+  const [showWelcome, setShowWelcome] = useState(shouldShowIntro);
+  const heroFocusRef = useRef(null);
+  const moveFocusRef = useRef(false);
+  useEffect(() => {
+    if (!showWelcome && moveFocusRef.current) {
+      heroFocusRef.current?.focus({ preventScroll: true });
+      moveFocusRef.current = false;
+    }
+  }, [showWelcome]);
   const [now, setNow] = useState(Date.now());
   const [isMobileSchedule, setIsMobileSchedule] = useState(() => window.matchMedia?.('(max-width: 760px)').matches ?? false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -606,7 +696,9 @@ function PublicSite({ content }) {
   }, [content.badgeUrl]);
 
   return (
-    <div className="public-site" style={{ '--amber': content.accentColor }}>
+    <>
+      {showWelcome && <WelcomeSplash onDismiss={() => { moveFocusRef.current = true; setShowWelcome(false); }} />}
+      <div className="public-site" inert={showWelcome ? "" : undefined} aria-hidden={showWelcome ? true : undefined} style={{ '--amber': content.accentColor }}>
       <a className="skip-link" href="#about">Skip to content</a>
       <header className="site-header">
         <div className="container">
@@ -653,7 +745,7 @@ function PublicSite({ content }) {
         <section className="hero">
           <div className="container hero-inner">
             <p className="hero-kicker">IEEE VTS · Silver Oak University</p>
-            <h1 className="hero-title">{content.siteName}</h1>
+            <h1 className="hero-title" ref={heroFocusRef} tabIndex={-1}>{content.siteName}</h1>
             <div className="hero-grid">
               <div className="hero-copy">
                 <p className="hero-tagline">{content.tagline}</p>
@@ -899,7 +991,8 @@ function PublicSite({ content }) {
           </div>
         </div>
       </footer>
-    </div>
+      </div>
+    </>
   );
 }
 
