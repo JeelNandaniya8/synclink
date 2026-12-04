@@ -1556,115 +1556,9 @@ body {
   .schedule-track .slot.is-now .stop-card { animation: none; }
 }
 
-/* ---------- Scroll motion and vehicle intro ---------- */
-.vehicle-intro {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 78%, rgba(40, 120, 165, .28), transparent 38%),
-    linear-gradient(145deg, #0A2235, #12334B 70%, #1B4B6B);
-  color: #FFFFFF;
-}
-.intro-status,
-.intro-gear,
-.intro-skip {
-  position: absolute;
-  z-index: 2;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-}
-.intro-status {
-  top: clamp(35px, 7vh, 66px);
-  right: clamp(24px, 7vw, 88px);
-  color: #94A3B8;
-  font-size: 10px;
-  letter-spacing: .14em;
-}
-.intro-status b { margin-left: 10px; color: #FFCF70; }
-.intro-scene {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.intro-car {
-  position: relative;
-  z-index: 1;
-  width: min(280px, 66vw);
-  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .35));
-}
-.intro-smoke {
-  position: absolute;
-  top: 53%;
-  left: calc(50% - 135px);
-  width: 44px;
-  aspect-ratio: 1;
-  border: 1px solid rgba(234, 244, 251, .3);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.55), rgba(148,163,184,.08) 72%);
-  filter: blur(1px);
-}
-.intro-smoke-mid { top: 48%; left: calc(50% - 151px); width: 30px; }
-.intro-smoke-small { top: 56%; left: calc(50% - 162px); width: 20px; }
-.intro-road {
-  position: absolute;
-  right: 0;
-  bottom: 17%;
-  left: 0;
-  height: 2px;
-  background: rgba(234, 244, 251, .22);
-}
-.intro-road span {
-  position: absolute;
-  top: 14px;
-  left: 0;
-  width: 100%;
-  border-top: 2px dashed rgba(234, 244, 251, .3);
-}
-.intro-gear {
-  right: clamp(24px, 12vw, 160px);
-  bottom: 23%;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  color: #94A3B8;
-  font-size: 12px;
-}
-.intro-gear b {
-  color: #FFFFFF;
-  font-size: 19px;
-  font-weight: 600;
-}
-.intro-skip {
-  right: clamp(24px, 7vw, 88px);
-  bottom: clamp(22px, 5vh, 48px);
-  padding: 12px 16px;
-  border: 1px solid rgba(234, 244, 251, .35);
-  border-radius: 999px;
-  background: transparent;
-  color: #FFFFFF;
-  font-size: 11px;
-  letter-spacing: .08em;
-  cursor: pointer;
-}
-.intro-skip span { margin-left: 10px; color: #FFCF70; }
-.intro-skip:hover { background: rgba(255, 255, 255, .1); }
+/* ---------- Scroll motion ---------- */
 .split > [data-motion="morph"] { flex: 1 1 420px; min-width: 0; }
-@media (max-width: 640px) {
-  .intro-status { top: 100px; left: 24px; right: auto; }
-  .intro-gear { right: 24px; bottom: 24%; }
-  .intro-smoke { left: calc(50% - 104px); }
-  .intro-smoke-mid { left: calc(50% - 120px); }
-  .intro-smoke-small { left: calc(50% - 131px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vehicle-intro { display: none; }
-  .schedule-train { display: none; }
-}
+@media (prefers-reduced-motion: reduce) { .schedule-train { display: none; } }
 
 @media (max-width: 900px) {
   .nav {
@@ -1897,3 +1791,39 @@ body {
   .synclink-footer .footer-links a, .synclink-footer .footer-contact-person a { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .public-site .btn, .public-site .stop-card { transition: none; } }
+
+/* Event information and speaker lineup */
+.public-site .hero .hero-schedule-link { background: #12334b; border: 1px solid #7994a5; color: #fff; text-decoration: none; }
+.public-site .hero .hero-schedule-link:hover { background: #1b4b6b; }
+.public-site .hero .btn-primary:hover { background: #ffb455; }
+.public-site .hero-copy { position: relative; }
+.event-information { background: #f5f9fc; border-bottom: 1px solid #d4e8f5; }
+.event-information-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-block: 24px; gap: 0; }
+.event-information-grid > div { padding: 8px 24px; border-left: 1px solid #d4e8f5; }
+.event-information-grid > div:first-child { border-left: 0; padding-left: 0; }
+.event-information-grid strong { display: block; color: #12334b; font-size: 17px; line-height: 1.4; margin: 7px 0 5px; }
+.event-information-grid > div > p:last-child { font-size: 14px; color: #46586b; }
+.speakers-section { background: #f5f9fc; }
+.speakers-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+.speaker-card { min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; background: #fff; border: 1px solid #d4e8f5; border-radius: 12px; padding: 28px 16px 22px; }
+.speaker-photo { width: 112px; height: 112px; border-radius: 50%; background: #eaf4fb; color: #53778c; display: grid; place-items: center; overflow: hidden; margin-bottom: 20px; border: 1px solid #c4dbe6; }
+.speaker-photo svg { width: 52px; height: 52px; }
+.speaker-photo img { width: 100%; height: 100%; object-fit: cover; }
+.speaker-card h3 { color: #0a2235; font-size: 19px; line-height: 1.3; }
+.speaker-designation { color: #526477; font-size: 14px; margin: 5px 0 18px; }
+.speaker-topic { width: 100%; margin-top: auto; padding-top: 14px; border-top: 2px solid #f39a1e; font-size: 14px; font-weight: 600; color: #12334b; }
+.public-site .nav-register { min-height: 44px; }
+.public-site .schedule-track .slot { min-width: 0; }
+@media (max-width: 1000px) { .speakers-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .public-site .hero { padding-block: 40px 140px; background-image: linear-gradient(180deg,#0a2235 0%,#0a2235 69%,rgba(10,34,53,.45) 100%),url("/assets/images/hero-vehicular-tech.jpg"); background-position: center, center bottom; background-size: auto, auto 32%; }
+  .public-site .hero-title { font-size: clamp(44px, 12.5vw, 94px); }
+  .event-information-grid { grid-template-columns: 1fr; padding-block: 12px; }
+  .event-information-grid > div, .event-information-grid > div:first-child { padding: 16px 0; border-left: 0; }
+  .event-information-grid > div + div { border-top: 1px solid #d4e8f5; }
+  .speaker-card { padding: 20px 12px 16px; }
+  .speaker-photo { width: 84px; height: 84px; }
+  .speaker-card h3 { font-size: 17px; }
+  .speakers-grid { gap: 12px; }
+}
+@media (max-width: 360px) { .speakers-grid { grid-template-columns: 1fr; } }
