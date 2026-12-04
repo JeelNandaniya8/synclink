@@ -486,11 +486,13 @@ function EventInformation({ content }) {
 }
 
 // Keep the splash independent of network requests and the event content editor.
-const INTRO_SESSION_KEY = 'synclink-ignition-v2';
+const INTRO_SESSION_KEY = 'synclink-ignition-v3';
 const INTRO_HOLD_MS = 2850;
 const INTRO_FADE_MS = 320;
 
 function shouldShowIntro() {
+  // Explicit replay is useful for event previews and does not alter normal session playback.
+  if (new URLSearchParams(window.location.search).get('intro') === '1') return true;
   if (window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   try { return sessionStorage.getItem(INTRO_SESSION_KEY) !== 'seen'; }
   catch { return true; }
@@ -498,6 +500,7 @@ function shouldShowIntro() {
 
 function WelcomeSplash({ onDismiss }) {
   const [leaving, setLeaving] = useState(false);
+  const [started, setStarted] = useState(false);
   const buttonRef = useRef(null);
   const closingRef = useRef(false);
   const timerRef = useRef(null);
@@ -513,6 +516,11 @@ function WelcomeSplash({ onDismiss }) {
     closingRef.current = true;
     window.clearTimeout(timerRef.current);
     try { sessionStorage.setItem(INTRO_SESSION_KEY, 'seen'); } catch { /* optional storage */ }
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('intro') === '1') {
+      url.searchParams.delete('intro');
+      window.history.replaceState(window.history.state, '', url);
+    }
     if (immediate) {
       dismissRef.current(true);
       return;
@@ -525,7 +533,14 @@ function WelcomeSplash({ onDismiss }) {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     buttonRef.current?.focus({ preventScroll: true });
-    timerRef.current = window.setTimeout(() => finish(), INTRO_HOLD_MS);
+    // Start the countdown only after the overlay has had a chance to paint.
+    let frame2;
+    const frame1 = window.requestAnimationFrame(() => {
+      frame2 = window.requestAnimationFrame(() => {
+        setStarted(true);
+        timerRef.current = window.setTimeout(() => finish(), INTRO_HOLD_MS);
+      });
+    });
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onMotion = (event) => { if (event.matches) finish(true); };
     const onKey = (event) => {
@@ -535,6 +550,8 @@ function WelcomeSplash({ onDismiss }) {
     motion.addEventListener('change', onMotion);
     document.addEventListener('keydown', onKey);
     return () => {
+      window.cancelAnimationFrame(frame1);
+      if (frame2 !== undefined) window.cancelAnimationFrame(frame2);
       window.clearTimeout(timerRef.current);
       window.clearTimeout(fadeRef.current);
       document.body.style.overflow = previousOverflow;
@@ -544,7 +561,7 @@ function WelcomeSplash({ onDismiss }) {
   }, []);
 
   return (
-    <div className={`welcome-splash${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div className={`welcome-splash${started ? ' is-started' : ''}${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-labelledby="welcome-title">
       <div className="ignition-brand">SYNCLINK<span>.</span><small>IEEE VTS / SILVER OAK UNIVERSITY</small></div>
       <div className="ignition-status" id="welcome-title">IGNITION SEQUENCE <strong>READY</strong></div>
       <div className="ignition-stage" aria-hidden="true">
