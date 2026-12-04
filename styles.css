@@ -2010,3 +2010,8 @@ body {
 @media (max-width: 600px) { .ignition-status { top: max(100px,calc(env(safe-area-inset-top) + 80px)); left: 22px; right: auto; font-size: 10px; }.ignition-instruments { bottom: 23%; right: 24px; }.ignition-gears { gap: 10px; }.ignition-stage { inset: 24% 0 30%; } }
 @media (max-height: 420px) { .ignition-brand small { display: none; }.ignition-status { top: 24px; left: auto; right: 24px; }.ignition-car { width: min(220px,48vw); }.ignition-road { top: calc(50% + 36px); }.ignition-instruments { bottom: 18px; left: 24px; right: auto; }.ignition-stage { inset: 16% 0 22%; } }
 @media (prefers-reduced-motion: reduce) { .welcome-splash { transition: none; }.welcome-splash * { animation: none !important; } }
+
+/* Wait until the intro is painted before running its animation clock. */
+.welcome-splash:not(.is-started) * { animation-play-state: paused; }
+.welcome-splash:not(.is-started) .ignition-car { opacity: 1; animation-name: none; }
+@media (prefers-reduced-motion: reduce) { .welcome-splash .ignition-car { opacity: 1; transform: none; } }
